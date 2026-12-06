@@ -81,6 +81,7 @@ const server = http.createServer(async (req, res) => {
       });
       const text = await upstream.text();
       if (!upstream.ok) {
+        console.error('Gemini upstream status', upstream.status);
         const status = upstream.status === 429 ? 429 : 502;
         return send(res, status, { error: { message: status === 429 ? 'Gemini free quota busy; retry later' : 'AI provider unavailable' } });
       }
