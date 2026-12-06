@@ -3,7 +3,7 @@ import http from 'node:http';
 const PORT = Number(process.env.PORT || 3000);
 const APP_TOKEN = process.env.APP_TOKEN || '';
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
-const MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const MODEL = process.env.GEMINI_MODEL || 'gemini-4-hydrogen';
 const MAX_BODY = 20 * 1024;
 const WINDOW_MS = 60 * 60 * 1000;
 const PER_IP_LIMIT = 100;

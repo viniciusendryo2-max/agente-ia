@@ -1,6 +1,6 @@
 # Agente IA free bridge
 
-Small Node.js proxy for the Android app. It routes OpenAI-compatible chat requests to Google Gemini API (`gemini-2.5-flash`) using the API key stored only as a Render environment secret. The Android app prefers this bridge, then falls back to its existing free providers if Render/Gemini is unavailable.
+Small Node.js proxy for the Android app. It routes OpenAI-compatible chat requests to Google Gemini API (`gemini-4-hydrogen`) using the API key stored only as a Render environment secret. The Android app prefers this bridge, then falls back to its existing free providers if Render/Gemini is unavailable.
 
 ## Render deployment
 
@@ -8,7 +8,7 @@ Create a free Node Web Service from this repository, root directory `bridge`, bu
 
 - `APP_TOKEN`: must match `BRIDGE_APP_TOKEN` in the app source. This is an abuse deterrent only: the APK and public repository expose it.
 - `GEMINI_API_KEY`: API key from Google AI Studio. Do not put it in source or client APK.
-- Optional `GEMINI_MODEL` (default `gemini-2.5-flash`).
+- Optional `GEMINI_MODEL` (default `gemini-4-hydrogen`).
 
 Health check path: `/health`. Render Free may sleep when idle, and its instance-memory rate limiter resets after restarts. Limits: 100 requests/IP/hour and 500 service-wide/hour while the process is running, 20 KiB/request, 12 messages, maximum 10,000 chars/message. These are safeguards, not strong abuse prevention; an extracted app token can be copied and IPs can be rotated. Disable the service or rotate provider API key if abuse occurs.
 
