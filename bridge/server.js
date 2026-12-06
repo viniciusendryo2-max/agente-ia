@@ -75,7 +75,6 @@ const server = http.createServer(async (req, res) => {
           model: MODEL,
           messages: input.messages,
           temperature: Math.max(0, Math.min(1, Number(input.temperature ?? 0.2))),
-          reasoning_effort: 'minimal',
           max_tokens: Math.max(64, Math.min(1000, Number(input.max_tokens ?? 900)))
         }),
         signal: controller.signal
