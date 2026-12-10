@@ -20,7 +20,7 @@ jobs:
       - name: Unpack isolated research source
         run: |
           mkdir source
-          python3 -m zipfile -e CodespacesAgentResearch.zip source
+          python3 -m zipfile -e codespaces-agent-source.zip source
       - name: Build debug APK
         working-directory: source
         run: gradle assembleDebug --no-daemon
