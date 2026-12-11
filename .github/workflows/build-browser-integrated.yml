@@ -1,0 +1,54 @@
+name: Experimental browser-integrated APK
+on:
+  push:
+    branches:
+      - experimental/android-fast-navigation
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Unpack browser-integrated source
+        run: |
+          mkdir source
+          python3 -m zipfile -e codespaces-agent-browser-integrated.zip source
+      - name: Build debug APK
+        working-directory: source
+        run: gradle assembleDebug --no-daemon
+      - name: Record SHA-256 and build checks
+        run: |
+          mkdir -p output
+          cp source/app/build/outputs/apk/debug/app-debug.apk output/AgenteIA-browser-integrated-experimental.apk
+          sha256sum output/AgenteIA-browser-integrated-experimental.apk | tee output/SHA256SUMS.txt
+          {
+            echo 'Build: GitHub Actions debug APK'
+            echo 'Compile: gradle assembleDebug --no-daemon'
+            echo 'Browser: HTTP(S)-only address bar and controls on the AI WebView'
+            echo 'Device runtime test: not performed'
+            echo 'Codespaces integration: not validated'
+          } > output/TEST-RESULTS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AgenteIA-browser-integrated-experimental
+          path: output/*
+          if-no-files-found: error
+          retention-days: 14
+      - name: Publish unique experimental release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create experimental-apk-browser-integrated-20261211 output/AgenteIA-browser-integrated-experimental.apk output/SHA256SUMS.txt output/TEST-RESULTS.txt \
+            --repo "$GITHUB_REPOSITORY" \
+            --target experimental/android-fast-navigation \
+            --title "Experimental AgenteIA integrated browser (2026-12-11)" \
+            --notes "Experimental debug APK with visible address bar, Go, Back, Reload on the same WebView used by the AI. Not device-tested; Codespaces connectivity is not validated. Existing releases are preserved."
