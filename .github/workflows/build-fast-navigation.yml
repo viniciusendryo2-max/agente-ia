@@ -22,6 +22,21 @@ jobs:
         run: |
           mkdir source
           python3 -m zipfile -e codespaces-agent-fast-failover-final.zip source
+      - name: Fix nested-loop Kotlin continuation labels
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('source/app/src/main/java/com/agente/ia/Agent.kt')
+          s = p.read_text()
+          marker = '    private suspend fun ask(state: String): String {'
+          head, sep, tail = s.partition(marker)
+          if not sep:
+              raise SystemExit('ask() failover block not found; refusing an unsafe patch')
+          before = tail.count('return@repeat')
+          if before != 2:
+              raise SystemExit(f'expected exactly 2 invalid nested repeat labels, found {before}')
+          p.write_text(head + sep + tail.replace('return@repeat', 'continue'))
+          PY
       - name: Build debug APK
         working-directory: source
         run: gradle assembleDebug --no-daemon
