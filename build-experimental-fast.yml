@@ -18,10 +18,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - name: Unpack isolated research source
+      - name: Unpack latest failover-loop source
         run: |
           mkdir source
-          python3 -m zipfile -e codespaces-agent-navigation-fast.zip source
+          python3 -m zipfile -e codespaces-agent-fast-failover-final.zip source
       - name: Build debug APK
         working-directory: source
         run: gradle assembleDebug --no-daemon
@@ -46,8 +46,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create experimental-apk-fastnav-20261211 output/AgenteIA-fast-navigation-experimental.apk output/SHA256SUMS.txt output/TEST-RESULTS.txt \
+          gh release create experimental-apk-fastnav2-20261211 output/AgenteIA-fast-navigation-experimental.apk output/SHA256SUMS.txt output/TEST-RESULTS.txt \
             --repo "$GITHUB_REPOSITORY" \
             --target experimental/android-fast-navigation \
-            --title "Experimental fast-navigation Android APK (2026-12-11)" \
-            --notes "Experimental build from an isolated copy of the Codespaces source branch. Not device-tested; Codespaces connectivity is not validated. Does not replace prior releases."
+            --title "Experimental fast-navigation Android APK (2026-12-11, failover fix)" \
+            --notes "Experimental debug APK built from the latest provider-failover loop fix source in this experimental branch. Not device-tested; Codespaces connectivity is not validated. Does not replace prior releases."
