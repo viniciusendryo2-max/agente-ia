@@ -1,0 +1,53 @@
+name: Experimental fast-navigation APK
+on:
+  push:
+    branches:
+      - experimental/android-fast-navigation
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Unpack isolated research source
+        run: |
+          mkdir source
+          python3 -m zipfile -e codespaces-agent-navigation-fast.zip source
+      - name: Build debug APK
+        working-directory: source
+        run: gradle assembleDebug --no-daemon
+      - name: Record SHA-256 and build checks
+        run: |
+          mkdir -p output
+          cp source/app/build/outputs/apk/debug/app-debug.apk output/AgenteIA-fast-navigation-experimental.apk
+          sha256sum output/AgenteIA-fast-navigation-experimental.apk | tee output/SHA256SUMS.txt
+          {
+            echo 'Build: GitHub Actions debug APK';
+            echo 'Compile: gradle assembleDebug --no-daemon';
+            echo 'Device runtime test: not performed';
+            echo 'Codespaces integration: not validated';
+          } > output/TEST-RESULTS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AgenteIA-fast-navigation-experimental
+          path: output/*
+          if-no-files-found: error
+          retention-days: 14
+      - name: Publish unique experimental release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create experimental-apk-fastnav-20261211 output/AgenteIA-fast-navigation-experimental.apk output/SHA256SUMS.txt output/TEST-RESULTS.txt \
+            --repo "$GITHUB_REPOSITORY" \
+            --target experimental/android-fast-navigation \
+            --title "Experimental fast-navigation Android APK (2026-12-11)" \
+            --notes "Experimental build from an isolated copy of the Codespaces source branch. Not device-tested; Codespaces connectivity is not validated. Does not replace prior releases."
