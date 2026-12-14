@@ -25,7 +25,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import kotlin.concurrent.thread
 
-private const val SYSTEM_PROMPT = """
+private val SYSTEM_PROMPT = """
 Você é o Bot Espirituoso, um agente conversacional no estilo Grok.
 
 Personalidade:
