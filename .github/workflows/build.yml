@@ -1,1 +1,57 @@
-{"name":"Build APK","on":{"push":{"branches":["main"]},"workflow_dispatch":{}},"permissions":{"contents":"write"},"jobs":{"build":{"runs-on":"ubuntu-latest","steps":[{"uses":"actions/checkout@v4"},{"run":"unzip -q AgenteIA.zip -d proj && ls -la proj"},{"uses":"actions/setup-java@v4","with":{"distribution":"temurin","java-version":"17"}},{"uses":"gradle/actions/setup-gradle@v4","with":{"gradle-version":"8.7"}},{"run":"cd proj && gradle assembleDebug --no-daemon"},{"uses":"actions/upload-artifact@v4","with":{"name":"AgenteIA-apk","path":"proj/app/build/outputs/apk/debug/app-debug.apk"}},{"uses":"softprops/action-gh-release@v2","with":{"tag_name":"apk-latest","name":"AgenteIA APK","files":"proj/app/build/outputs/apk/debug/app-debug.apk"}}]}}}
+name: Build APK
+
+on:
+  push:
+    branches: [main, "vibe/grok-style-bot-apk-621655"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -q AgenteIA.zip -d proj && ls -la proj
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.7
+      - run: cd proj && gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AgenteIA-apk
+          path: proj/app/build/outputs/apk/debug/app-debug.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-latest
+          name: AgenteIA APK
+          files: proj/app/build/outputs/apk/debug/app-debug.apk
+
+  build-grok-style-bot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.7
+      - run: cd grok-style-bot/android && gradle assembleDebug --no-daemon
+      - name: Rename APK
+        run: cp grok-style-bot/android/app/build/outputs/apk/debug/app-debug.apk grok-style-bot-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: grok-style-bot-apk
+          path: grok-style-bot-debug.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-latest
+          name: AgenteIA APK
+          files: grok-style-bot-debug.apk
